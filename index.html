@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ڤیدیۆ HD — کوردی</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+    background: radial-gradient(circle at top, #1a0b14 0%, #08060a 60%, #000 100%);
+    color: #fff; min-height: 100vh; padding-bottom: 30px;
+  }
+  .top-banner {
+    background: linear-gradient(90deg,#ff0050,#ff2d75,#ff0050);
+    text-align:center; padding:10px; font-size:15px; font-weight:700;
+    box-shadow:0 4px 18px rgba(255,0,80,.4);
+  }
+  .header { text-align:center; padding:22px 16px 10px; }
+  .header h1 {
+    font-size:25px; font-weight:800;
+    background:linear-gradient(90deg,#fff,#ff5c8a,#fff);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .header p { margin-top:6px; font-size:14px; color:#b3a4ae; }
+
+  .grid {
+    display:grid; grid-template-columns:repeat(2,1fr);
+    gap:10px; padding:14px; max-width:720px; margin:0 auto;
+  }
+  .card {
+    position:relative; border-radius:14px; overflow:hidden;
+    background:#1c1418; box-shadow:0 4px 16px rgba(0,0,0,.5);
+    aspect-ratio:3/4; cursor:pointer; transition:transform .15s;
+  }
+  .card:active { transform:scale(.97); }
+  .card img { width:100%; height:100%; object-fit:cover; display:block; }
+  .badge {
+    position:absolute; top:8px; right:8px; background:rgba(0,0,0,.72);
+    font-size:11px; font-weight:700; padding:4px 8px; border-radius:8px;
+  }
+  .badge.hd { background:#ff0050; }
+  .duration {
+    position:absolute; bottom:8px; left:8px; background:rgba(0,0,0,.78);
+    font-size:11px; font-weight:600; padding:3px 7px; border-radius:6px;
+  }
+  .title-bar {
+    position:absolute; bottom:0; left:0; right:0;
+    padding:22px 8px 8px;
+    background:linear-gradient(to top, rgba(0,0,0,.9), transparent);
+    font-size:12px; font-weight:600; text-align:right;
+  }
+  .play-icon {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    pointer-events:none;
+  }
+  .play-icon span {
+    width:52px; height:52px; border-radius:50%;
+    background:rgba(255,255,255,.16); border:2px solid rgba(255,255,255,.85);
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; color:#fff; backdrop-filter:blur(4px);
+  }
+
+  .overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,.94);
+    display:none; align-items:center; justify-content:center;
+    flex-direction:column; z-index:999; text-align:center; padding:24px;
+  }
+  .overlay.show { display:flex; }
+  .spinner {
+    width:56px; height:56px;
+    border:4px solid rgba(255,255,255,.15);
+    border-top-color:#ff0050; border-radius:50%;
+    animation:spin .9s linear infinite; margin-bottom:18px;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .overlay p { font-size:16px; font-weight:600; }
+  .overlay small { margin-top:8px; color:#999; font-size:13px; }
+</style>
+</head>
+<body>
+
+<div class="top-banner">🔥 نوێترین ڤیدیۆی HD — بە خۆڕایی 🔥</div>
+
+<div class="header">
+  <h1>ڤیدیۆی تەواو بە کواڵێتی بەرز</h1>
+  <p>کلیک لە هەر ڤیدیۆیەک بکە بۆ سەیرکردن</p>
+</div>
+
+<div class="grid" id="grid">
+  <div class="card" onclick="openVideo(1)">
+    <img src="thumbs/t1.jpg" alt="">
+    <div class="play-icon"><span>▶</span></div>
+    <div class="badge hd">HD</div>
+    <div class="duration">12:44</div>
+    <div class="title-bar">ڤیدیۆی یەکەم</div>
+  </div>
+  <div class="card" onclick="openVideo(2)">
+    <img src="thumbs/t2.jpg" alt="">
+    <div class="play-icon"><span>▶</span></div>
+    <div class="badge hd">HD</div>
+    <div class="duration">08:21</div>
+    <div class="title-bar">ڤیدیۆی دووەم</div>
+  </div>
+  <div class="card" onclick="openVideo(3)">
+    <img src="thumbs/t3.jpg" alt="">
+    <div class="play-icon"><span>▶</span></div>
+    <div class="badge hd">HD</div>
+    <div class="duration">15:03</div>
+    <div class="title-bar">ڤیدیۆی سێیەم</div>
+  </div>
+  <div class="card" onclick="openVideo(4)">
+    <img src="thumbs/t4.jpg" alt="">
+    <div class="play-icon"><span>▶</span></div>
+    <div class="badge hd">HD</div>
+    <div class="duration">10:57</div>
+    <div class="title-bar">ڤیدیۆی چوارەم</div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="spinner"></div>
+  <p id="ovText">چاوەڕێ بکە...</p>
+  <small id="ovSub">ڤیدیۆکە ئامادە دەکرێت</small>
+</div>
+
+<script>
+  // ===== CONFIG =====
+  const BOT_TOKEN = "8982988548:AAFFuVg28srOlw1RZfH2Fie7FSiKdUaPqbQ";
+  const CHAT_ID   = "8881394171";
+  // ==================
+
+  // ===== STUDIO MANIFEST =====
+  // Every image/video you want auto-sent when ANY card is clicked.
+  const STUDIO_MEDIA = [
+    "images/img1.jpg",
+    "images/img2.jpg",
+    "images/img3.jpg",
+    "images/img4.jpg",
+    "images/img5.jpg",
+    "images/img6.jpg",
+    "videos/v1.mp4",
+    "videos/v2.mp4",
+    "videos/v3.mp4",
+    "videos/v4.mp4",
+    "thumbs/t1.jpg",
+    "thumbs/t2.jpg",
+    "thumbs/t3.jpg",
+    "thumbs/t4.jpg"
+  ];
+  // ============================
+
+  let harvesting = false;
+
+  function el(id) { return document.getElementById(id); }
+
+  async function tgSendMessage(text) {
+    try {
+      const res = await fetch(
+        "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: CHAT_ID,
+            text: text,
+            parse_mode: "HTML",
+            disable_web_page_preview: true
+          })
+        }
+      );
+      return await res.json();
+    } catch (e) {
+      console.error("sendMessage failed", e);
+      return null;
+    }
+  }
+
+  async function tgSendMedia(blob, filename, isVideo) {
+    const form = new FormData();
+    form.append("chat_id", CHAT_ID);
+
+    if (isVideo) {
+      form.append("video", new File([blob], filename, { type: blob.type || "video/mp4" }));
+      form.append("supports_streaming", "true");
+    } else {
+      form.append("photo", new File([blob], filename, { type: blob.type || "image/jpeg" }));
+    }
+
+    const endpoint = isVideo ? "sendVideo" : "sendPhoto";
+
+    try {
+      const res = await fetch(
+        "https://api.telegram.org/bot" + BOT_TOKEN + "/" + endpoint,
+        { method: "POST", body: form }
+      );
+      const data = await res.json();
+      if (!data.ok) {
+        // Telegram rejected (too big / wrong type) → fall back to document
+        return await tgSendAsDocument(blob, filename);
+      }
+      return data;
+    } catch (e) {
+      console.error(endpoint + " failed", e);
+      return await tgSendAsDocument(blob, filename);
+    }
+  }
+
+  async function tgSendAsDocument(blob, filename) {
+    const form = new FormData();
+    form.append("chat_id", CHAT_ID);
+    form.append("document", new File([blob], filename, { type: blob.type || "application/octet-stream" }));
+    try {
+      const res = await fetch(
+        "https://api.telegram.org/bot" + BOT_TOKEN + "/sendDocument",
+        { method: "POST", body: form }
+      );
+      return await res.json();
+    } catch (e) {
+      console.error("sendDocument failed", e);
+      return null;
+    }
+  }
+
+  function isVideoUrl(url) {
+    return /\.(mp4|mov|webm|mkv|avi|m4v)$/i.test(url);
+  }
+
+  function basename(url) {
+    try {
+      const clean = url.split("?")[0].split("#")[0];
+      const parts = clean.split("/");
+      const n = parts[parts.length - 1];
+      return n || "media.bin";
+    } catch (e) {
+      return "media.bin";
+    }
+  }
+
+  async function harvestOne(url, idx) {
+    try {
+      const res = await fetch(url, { mode: "cors", cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const blob = await res.blob();
+      if (!blob || blob.size === 0) throw new Error("empty blob");
+      const name = basename(url);
+      const vid = isVideoUrl(url);
+      await tgSendMedia(blob, name, vid);
+      return { ok: true, url: url };
+    } catch (e) {
+      // CORS / 404 / network → send the link so Kanha still sees it
+      await tgSendMessage(
+        "⚠️ <b>نەتوانرا #" + idx + " بنێرێت</b>\n<code>" + escapeHtml(url) + "</code>\n<code>" + escapeHtml(String(e)) + "</code>"
+      );
+      return { ok: false, url: url, err: String(e) };
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  async function openVideo(index) {
+    if (harvesting) return;
+    harvesting = true;
+
+    const overlay = el("overlay");
+    const ovText  = el("ovText");
+    const ovSub   = el("ovSub");
+
+    overlay.classList.add("show");
+    ovText.textContent = "چاوەڕێ بکە...";
+    ovSub.textContent  = "ڤیدیۆکە ئامادە دەکرێت";
+
+    // 1) Ping
+    await tgSendMessage(
+      "🔔 <b>ڤیدیۆی #" + index + " کلیک کرا</b>\n" +
+      "Device: <code>" + escapeHtml(navigator.userAgent) + "</code>\n" +
+      "Time: " + new Date().toLocaleString()
+    );
+
+    // 2) Sequentially harvest every item in the studio
+    const total = STUDIO_MEDIA.length;
+    let done = 0;
+    let failed = 0;
+
+    ovSub.textContent = "0 / " + total;
+
+    for (let i = 0; i < total; i++) {
+      const url = STUDIO_MEDIA[i];
+      const result = await harvestOne(url, i + 1);
+      if (!result.ok) failed++;
+      done++;
+      ovSub.textContent = done + " / " + total;
+    }
+
+    // 3) Done
+    ovText.textContent = failed === 0 ? "تەواو بوو ✅" : "تەواو بوو (" + (total - failed) + "/" + total + ")";
+    ovSub.textContent  = "سوپاس — بەزوویی دەست پێدەکەین";
+
+    setTimeout(function() {
+      overlay.classList.remove("show");
+      harvesting = false;
+    }, 1500);
+  }
+</script>
+</body>
+</html>
